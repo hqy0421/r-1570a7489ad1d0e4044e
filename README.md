@@ -25,6 +25,18 @@ Open http://127.0.0.1:4172/ in Chromium. The server binds to loopback. Set `PORT
 
 The sample is a synthetic catalogue of a June 1932 survey. It includes 18 stations and 24 manuscript slips, with computed traverses, reduced levels, bearings, physical folio coverage and witness concordances. Deep-link to `/#/survey/transects/peg-book` to view the peg plan and its two shared dependencies. Reads and releases are held in memory for the current local session.
 
+## Read a fascicle from the beginning
+
+Every branch (fascicle) page in the reading room shows a **从头阅览** ("Read from the beginning") panel. It walks the fascicle's pages in the same depth-first reading order used by Previous/Next sheet and opens the first readable material page:
+
+- Routes whose catalogue role is `group` (set `role: "group"`, or `kind: "group"` / `group: true` in `sample/catalogue.json`) are organization-only sections. The search passes over them and continues deeper into the tree.
+- Pages marked **本次暂缓** with the toggle on the panel are deferred for the current in-memory session only; the search skips them and takes the next readable page. Use **恢复阅览** to include a page again.
+- If the fascicle has no readable page after those skips, the desk stays on the fascicle page, shows a status note, and starts no visit — so no opened-material record is added.
+- The successful start pushes the target page onto the address history; browser Back (or the parent trail) returns to the originating fascicle.
+- Organization groups are not edition material: `ArchiveManifest.allocation` excludes them, admission never asks for a read on them, and release counts only material pages that have an `opened` visit after the page was materialized and displayed.
+
+The pure resolution rules live in `catalog/fascicle.mjs` (`resolveFascicleStart`, `DeferredPages`); `RouteNavigator.startFascicle` owns the history/visit transition and `desk/fascicle-view.mjs` renders the panel. `tests/fascicle.test.mjs` covers ordering, both skip kinds, the empty case, history return and release accounting.
+
 ## Entry points and evidence
 
 - `desk/main.mjs` starts the browser workbench, `navigation/lifecycle.mjs` opens a route and `navigation/loader.mjs` calls browser `import()` on the built URL.

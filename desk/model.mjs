@@ -1,5 +1,6 @@
 import { ArchiveManifest } from '../catalog/manifest.mjs';
 import { readSpecimen } from '../catalog/specimen.mjs';
+import { DeferredPages } from '../catalog/fascicle.mjs';
 import { ArchiveLoader } from '../navigation/loader.mjs';
 import { AddressHistory } from '../navigation/history.mjs';
 import { RouteNavigator } from '../navigation/lifecycle.mjs';
@@ -29,6 +30,9 @@ export class ReadingDesk {
     this.receipts = [];
     this.busy = false;
     this.frame = null;
+    this.deferrals = new DeferredPages();
+    this.notice = '';
+    this.lastFascicle = null;
   }
 
   refresh() {
@@ -75,9 +79,54 @@ export class ReadingDesk {
   async open(path, mode = 'push') {
     this.tab = 'reader';
     this.problem = '';
+    this.notice = '';
     const page = await this.reader.open(path, mode);
     await this.capture();
     return page;
+  }
+
+  /**
+   * Start sequential reading of a fascicle from its first readable material
+   * page. When the fascicle has no readable page after skipping organizational
+   * groups and session-deferred pages, the desk stays on the fascicle and no
+   * visit record is created by the navigator.
+   */
+  async startFascicle(path) {
+    this.tab = 'reader';
+    this.problem = '';
+    this.notice = '';
+    const result = await this.reader.startFascicle(path, this.deferrals);
+    if (!result.started) {
+      this.lastFascicle = null;
+      this.notice = this.fascicleEmptyNotice(result.origin, result.skipped);
+      this.refresh();
+      return result;
+    }
+    this.lastFascicle = {
+      origin: result.origin,
+      target: result.target,
+      skipped: result.skipped,
+    };
+    await this.capture();
+    return result;
+  }
+
+  toggleDeferred(path) {
+    const key = this.manifest.tree.get(path).path;
+    this.deferrals.toggle(key);
+    this.notice = '';
+    this.refresh();
+    return this.deferrals.has(key);
+  }
+
+  fascicleEmptyNotice(origin, skipped) {
+    const groups = skipped.filter(row => row.reason === 'group').length;
+    const deferred = skipped.filter(row => row.reason === 'deferred').length;
+    const parts = [];
+    if (groups) parts.push(groups + ' 个仅用于组织的分组');
+    if (deferred) parts.push(deferred + ' 张本次暂缓的页');
+    const tail = parts.length ? '（已跳过 ' + parts.join('、') + '）' : '';
+    return '分册 ' + this.manifest.tree.get(origin).title + ' 内没有可阅的资料页' + tail + '，仍停留在分册页。';
   }
 
   async capture() {

@@ -30,7 +30,11 @@ export class ArchiveManifest {
   }
 
   allocation(paths) {
-    const routes = this.tree.inReadingOrder(paths);
+    // Organization-only groups structure the tree but carry no material of
+    // their own: they are never allocated as edition pages and never count as
+    // read sheets. Only readable material (leaf) pages enter the allocation.
+    const routes = this.tree.inReadingOrder(paths)
+      .filter(route => route.role !== 'group');
     const entries = routes.map(route => route.entry);
     const modules = this.graph.union(entries);
     const rows = modules.map(id => {

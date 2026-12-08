@@ -1,5 +1,6 @@
 import { releaseLimits } from '../release/selection.mjs';
 import { explainIssue } from '../release/admission.mjs';
+import { isGroupRoute } from '../catalog/fascicle.mjs';
 import {
   element, heading, note, button, field, table, metrics, formatBytes,
   form, panel, integerInput,
@@ -19,11 +20,16 @@ function selectionForm(desk) {
     const label = element('label', {}, control, route.title);
     const branch = desk.manifest.tree.children(route.path).length > 0;
     const complete = desk.selection.coverage(route.path) === 'all';
+    const groupMarker = isGroupRoute(route)
+      ? element('span', { className: 'fascicle-badge badge-group', text: '分组 · 仅用于组织，不发布' })
+      : null;
     list.append(element('li', {},
       label,
+      groupMarker,
       branch ? button(complete ? 'Remove branch' : 'Include branch',
-        () => desk.changeSelection(route.path, !complete), { disabled: desk.busy },
-      ) : null,
+        () => desk.changeSelection(route.path, !complete),
+        { disabled: desk.busy, 'data-branch': route.path })
+      : null,
     ));
   }
   return list;

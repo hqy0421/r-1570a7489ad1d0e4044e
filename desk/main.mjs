@@ -40,6 +40,7 @@ function renderDesk(desk) {
     element('div', { className: 'workspace' },
       tabs,
       desk.problem ? element('p', { role: 'alert', text: desk.problem }) : null,
+      desk.notice ? element('p', { className: 'fascicle-notice', role: 'status', text: desk.notice }) : null,
       desk.reader.pending ? note('Opening ' + desk.reader.pending + '…') : null,
       views[desk.tab][1](desk, run),
     ),

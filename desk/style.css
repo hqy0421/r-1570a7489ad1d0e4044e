@@ -112,3 +112,61 @@ caption { text-align: left; font-weight: 600; padding: .45rem 0; }
   aside .controls { display: flex; }
   header { flex-wrap: wrap; }
 }
+
+.fascicle-notice {
+  margin: .6rem 0;
+  padding: .6rem .9rem;
+  border: 1px solid #c9a36a;
+  background: #f7ecd8;
+  color: #6d4318;
+  border-radius: .18rem;
+}
+.fascicle-head h2 { margin: 0 0 .35rem; }
+.fascicle-hint { margin: 0; max-width: 52rem; }
+.fascicle-actions { margin: .7rem 0 .3rem; }
+.fascicle-start {
+  font-size: 1.08rem;
+  font-weight: 700;
+  padding: .55rem 1.25rem;
+  background: #8a4b1f;
+  border-color: #8a4b1f;
+}
+.fascicle-start:hover:enabled { background: #6f3b17; }
+.fascicle-list { margin: .6rem 0 0; }
+.fascicle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+  padding: .42rem .5rem;
+  border-bottom: 1px solid #d4d6ca;
+}
+.fascicle-row.is-first { background: #dce5d8; border-radius: .18rem; }
+.fascicle-row.is-deferred .route-link { color: #7a6a55; text-decoration: line-through; }
+.fascicle-indent { color: #9aa392; font-size: .85rem; min-width: 1.2rem; }
+.fascicle-row .route-link { font-weight: 600; padding: .1rem .2rem; }
+.fascicle-badge {
+  font-size: .76rem;
+  line-height: 1;
+  padding: .28rem .5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.badge-material { background: #e7eadf; color: #425049; border-color: #c8cebd; }
+.badge-first { background: #244d40; color: #fff9e9; }
+.badge-group { background: #e3e0d2; color: #5c5a48; border-color: #bdb9a4; }
+.badge-deferred { background: #f3e2cf; color: #83401f; border-color: #d3a878; }
+.defer-toggle {
+  font-size: .8rem;
+  padding: .24rem .55rem;
+  background: transparent;
+  color: #83401f;
+  border: 1px solid #c08a54;
+}
+.defer-toggle:hover:enabled { background: #f3e2cf; }
+.defer-toggle[aria-pressed="true"] { background: #83401f; color: #fff9e9; border-color: #83401f; }
+@media (max-width: 760px) {
+  .fascicle-row { gap: .35rem; }
+  .fascicle-indent { display: none; }
+}

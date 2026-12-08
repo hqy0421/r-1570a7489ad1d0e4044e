@@ -1,4 +1,5 @@
 import { materializePage, ReadingCursor } from './reader.mjs';
+import { resolveFascicleStart } from '../catalog/fascicle.mjs';
 
 export class RouteNavigator {
   constructor({ manifest, loader, history, specimen, journal, changed }) {
@@ -12,6 +13,7 @@ export class RouteNavigator {
     this.pending = null;
     this.sequence = 0;
     this.cursor = null;
+    this.fascicleOrigin = null;
   }
 
   async open(path, mode = 'push') {
@@ -50,6 +52,37 @@ export class RouteNavigator {
 
   start() {
     return this.open(this.history.read(), 'replace');
+  }
+
+  /**
+   * "Read from the beginning" on a fascicle page.
+   *
+   * Resolves the first readable material page in the catalogue's existing
+   * reading order beneath `fasciclePath`, walking past organization-only
+   * groups and pages deferred for this session. When nothing is readable the
+   * caller stays on the fascicle and no visit is begun (so no opened-material
+   * record is added). On success the target is opened with a pushed history
+   * entry, so Back returns to the originating fascicle.
+   */
+  async startFascicle(fasciclePath, deferred = []) {
+    const resolved = resolveFascicleStart(this.manifest.tree, fasciclePath, { deferred });
+    if (!resolved.route) {
+      return {
+        started: false,
+        origin: resolved.origin.path,
+        target: null,
+        skipped: resolved.skipped,
+      };
+    }
+    this.fascicleOrigin = resolved.origin.path;
+    const page = await this.open(resolved.route.path, 'push');
+    return {
+      started: page !== null,
+      origin: resolved.origin.path,
+      target: resolved.route.path,
+      page,
+      skipped: resolved.skipped,
+    };
   }
 
   adjacent(direction) {

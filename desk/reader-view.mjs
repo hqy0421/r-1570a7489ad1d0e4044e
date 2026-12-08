@@ -1,6 +1,7 @@
 import {
   element, heading, note, button, routeButton, field, table, metrics, form, panel,
 } from './elements.mjs';
+import { fasciclePanel } from './fascicle-view.mjs';
 
 export function readingTable(cursor, refresh, run) {
   const view = cursor.window();
@@ -53,6 +54,7 @@ export function readerView(desk, run) {
   for (const [key, title] of [['previous', 'Previous sheet'], ['up', 'Parent'], ['next', 'Next sheet']]) {
     const route = page.neighbors[key];
     directions.append(button(title, () => run(async () => {
+      desk.notice = '';
       await desk.reader.adjacent(key);
       await desk.capture();
     }), { disabled: !route, title: route?.path ?? '' }));
@@ -65,6 +67,7 @@ export function readerView(desk, run) {
     lineage,
     heading(page.title, 1),
     element('p', { className: 'lead', text: page.summary }),
+    children.length ? fasciclePanel(desk, run, page) : null,
     metrics(page.metrics),
     ...text,
     children.length ? element('ul', { className: 'cards' }, children) : null,

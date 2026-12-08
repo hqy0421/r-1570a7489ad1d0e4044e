@@ -1,4 +1,5 @@
 import { containsPath, parentPath, prefixes, routePath } from './paths.mjs';
+import { normalizeRouteRole, resolveFascicleStart, firstReadablePage } from './fascicle.mjs';
 
 function readRoute(input) {
   const path = routePath(input.path);
@@ -14,6 +15,7 @@ function readRoute(input) {
     entry: input.entry,
     order: input.order,
     description: String(input.description ?? ''),
+    role: normalizeRouteRole(input),
   });
 }
 
@@ -89,6 +91,15 @@ export class RouteTree {
       next: index[pos + 1] ?? null,
       up: this.lineage(path).at(-2) ?? null,
     };
+  }
+
+  // Fascicle ("从头阅览") resolution, see catalog/fascicle.mjs.
+  resolveFascicleStart(path, options = {}) {
+    return resolveFascicleStart(this, path, options);
+  }
+
+  firstReadable(path, options = {}) {
+    return firstReadablePage(this, path, options);
   }
 
   search(query, prefix = '/') {
